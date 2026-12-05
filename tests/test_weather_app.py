@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
+from app import create_app
 from weather_app.api import (
     OpenWeatherClient,
     OpenWeatherError,
@@ -270,6 +271,75 @@ class TestWeatherAppUI(unittest.TestCase):
             app.update_idletasks()
         finally:
             app.destroy()
+
+
+class TestWebApp(unittest.TestCase):
+    @staticmethod
+    def _call_wsgi(wsgi_app: object, method: str, path: str, query: str = "", body: bytes = b"") -> tuple[str, dict, bytes]:
+        captured: dict = {}
+
+        def start_response(status: str, headers: list) -> None:
+            captured["status"] = status
+            captured["headers"] = dict(headers)
+
+        environ = {
+            "REQUEST_METHOD": method,
+            "PATH_INFO": path,
+            "QUERY_STRING": query,
+            "CONTENT_LENGTH": str(len(body)),
+            "wsgi.input": BytesIO(body),
+        }
+        chunks = list(wsgi_app(environ, start_response))
+        return captured["status"], captured["headers"], b"".join(chunks)
+
+    def test_web_static_health_and_locations(self) -> None:
+        wsgi_app = create_app()
+        status, _, body = self._call_wsgi(wsgi_app, "GET", "/")
+        self.assertEqual(status, "200 OK")
+        self.assertIn(b"SkyCast Weather", body)
+
+        status, _, body = self._call_wsgi(wsgi_app, "GET", "/health")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(json.loads(body)["status"], "ok")
+
+        status, _, body = self._call_wsgi(wsgi_app, "GET", "/api/locations")
+        self.assertEqual(status, "200 OK")
+        loc_data = json.loads(body)
+        self.assertEqual(len(loc_data["india_states"]), 36)
+
+    def test_web_sample_and_weather_api(self) -> None:
+        wsgi_app = create_app()
+        status, _, body = self._call_wsgi(wsgi_app, "GET", "/api/sample", "city=Jaipur&units=metric")
+        self.assertEqual(status, "200 OK")
+        sample = json.loads(body)
+        self.assertEqual(sample["current"]["city"], "Jaipur")
+
+        with patch.dict("os.environ", {"OPENWEATHER_API_KEY": ""}, clear=False):
+            with patch("app._get_server_api_key", return_value=""):
+                status, _, body = self._call_wsgi(
+                    wsgi_app,
+                    "POST",
+                    "/api/weather",
+                    body=json.dumps({"city": "Delhi", "units": "metric"}).encode("utf-8"),
+                )
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(json.loads(body)["code"], "API_KEY_REQUIRED")
+
+        with patch("weather_app.api.urlopen") as mock_urlopen:
+            mock_urlopen.side_effect = [
+                _FakeHTTPResponse(SAMPLE_CURRENT_PAYLOAD),
+                _FakeHTTPResponse(SAMPLE_FORECAST_PAYLOAD),
+            ]
+            status, _, body = self._call_wsgi(
+                wsgi_app,
+                "POST",
+                "/api/weather",
+                body=json.dumps({"city": "Delhi", "units": "metric", "api_key": "valid_key"}).encode("utf-8"),
+            )
+        self.assertEqual(status, "200 OK")
+        data = json.loads(body)
+        self.assertEqual(data["current"]["city"], "Delhi")
+        self.assertEqual(len(data["daily_forecasts"]), 2)
 
 
 if __name__ == "__main__":

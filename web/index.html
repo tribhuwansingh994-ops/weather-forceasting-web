@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast — India &amp; Global Weather Forecast</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Fixed Header -->
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌤️</span>
+        <div>
+          <h1>SkyCast Weather</h1>
+          <p>All Indian States &amp; Cities Forecast</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnApiSettings" class="btn btn-subtle" type="button">⚙ API Key</button>
+        <button id="btnPreviewSample" class="btn btn-subtle" type="button">Preview Sample</button>
+        <div class="unit-toggle" role="group" aria-label="Temperature units">
+          <button id="btnMetric" class="unit-btn active" type="button">°C</button>
+          <button id="btnImperial" class="unit-btn" type="button">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Fixed Search Section -->
+    <section class="search-panel">
+      <div class="search-grid">
+        <!-- State Selector -->
+        <div class="field-group">
+          <label for="stateInput">SELECT STATE / UT</label>
+          <div class="dropdown" id="stateDropdown">
+            <input
+              id="stateInput"
+              type="text"
+              readonly
+              autocomplete="off"
+              aria-label="Select State or Union Territory"
+            />
+            <button
+              id="stateArrowBtn"
+              class="dropdown-arrow"
+              type="button"
+              aria-label="Toggle state list"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M3 6l5 5 5-5H3z" fill="currentColor" />
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" id="stateMenu" role="listbox"></div>
+          </div>
+        </div>
+
+        <!-- City Selector -->
+        <div class="field-group">
+          <label for="cityInput">SELECT OR TYPE CITY (ALL INDIA CITIES)</label>
+          <div class="dropdown" id="cityDropdown">
+            <input
+              id="cityInput"
+              type="text"
+              placeholder="Type or select an Indian city..."
+              autocomplete="off"
+              aria-label="Select or type city"
+            />
+            <button
+              id="cityArrowBtn"
+              class="dropdown-arrow"
+              type="button"
+              aria-label="Toggle city list"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M3 6l5 5 5-5H3z" fill="currentColor" />
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" id="cityMenu" role="listbox"></div>
+          </div>
+        </div>
+
+        <!-- Search Button -->
+        <div class="search-action">
+          <button id="btnSearch" class="btn btn-primary" type="button">
+            🔍 Search Weather
+          </button>
+        </div>
+      </div>
+
+      <div class="quick-chips" id="quickChips">
+        <span class="chips-label">Popular India:</span>
+      </div>
+    </section>
+
+    <!-- Status Bar -->
+    <div id="statusBar" class="status-bar">
+      Select any Indian State or City above and click Search Weather.
+    </div>
+
+    <!-- Scrollable Middle Dashboard -->
+    <main id="middleViewport" class="middle-viewport">
+      <div id="dashboard" class="dashboard"></div>
+    </main>
+
+    <!-- Fixed Footer -->
+    <footer class="bottom-footer">
+      Scroll inside the middle panel • Click any day in the 5-day forecast for its 3-hour breakdown
+    </footer>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiKeyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">🔑 OpenWeatherMap API Key</h2>
+      <p id="modalHint" class="modal-hint">
+        Enter your OpenWeatherMap API key. It is stored only in your browser's localStorage.
+      </p>
+      <div class="modal-input-row">
+        <input
+          id="apiKeyInput"
+          type="password"
+          placeholder="Paste 32-character OpenWeather API key..."
+          autocomplete="off"
+        />
+        <button id="btnToggleKey" class="btn btn-subtle" type="button">Show</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelKey" class="btn btn-subtle" type="button">Cancel</button>
+        <button id="btnSaveKey" class="btn btn-primary" type="button">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
